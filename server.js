@@ -11,32 +11,37 @@ app.get("/", (req, res) => {
 
 app.get("/api/technical-data", async (req, res) => {
   try {
-    const url = "https://api.bybit.com/v5/market/tickers?category=spot&symbol=SOLUSDT";
+    // Use Bybit v2 public ticker endpoint (simpler, usually works on hosted servers)
+    const url = "https://api.bybit.com/v2/public/tickers?symbol=SOLUSDT";
     const response = await fetch(url, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; Bybit-Dashboard/1.0)"
+        "User-Agent": "Mozilla/5.0 (compatible; Bybit-Dashboard/1.0)",
+        "Accept": "application/json"
       }
     });
 
     if (!response.ok) {
-      return res.status(response.status).json({ error: "Bybit API error" });
+      return res
+        .status(response.status)
+        .json({ error: `Bybit API error: ${response.statusText}` });
     }
 
     const json = await response.json();
 
-    if (json.retCode !== 0) {
-      return res.status(500).json({ error: json.retMsg });
+    // If Bybit returns error
+    if (json.ret_code !== 0) {
+      return res.status(500).json({ error: json.ret_msg || "Bybit returned error" });
     }
 
-    const ticker = json.result.list[0];
+    const ticker = json.result[0]; // v2 returns array of tickers
 
     res.json({
       symbol: ticker.symbol,
-      currentPrice: ticker.lastPrice,
-      high24h: ticker.highPrice24h,
-      low24h: ticker.lowPrice24h,
-      volume24h: ticker.volume24h,
-      turnover24h: ticker.turnover24h,
+      currentPrice: ticker.last_price,
+      high24h: ticker.high_price_24h,
+      low24h: ticker.low_price_24h,
+      volume24h: ticker.volume_24h,
+      turnover24h: ticker.turnover_24h,
       timestamp: Date.now()
     });
   } catch (err) {
