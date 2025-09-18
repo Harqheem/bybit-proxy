@@ -4,6 +4,11 @@ import fetch from "node-fetch";
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Health check route
+app.get("/", (req, res) => {
+  res.send("✅ Bybit Proxy is running. Use /api/technical-data to fetch data.");
+});
+
 app.get("/api/technical-data", async (req, res) => {
   try {
     const url = "https://api.bybit.com/v5/market/tickers?category=spot&symbol=SOLUSDT";
